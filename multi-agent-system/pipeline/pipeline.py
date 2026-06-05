@@ -47,6 +47,7 @@ class LangGraphPipeline:
         stages: list[PipelineStage] | None = None,
         validation_references: dict[str, str | Path] | None = None,
         stage_validations: dict[AgentRole, list[ValidationMethodConfig]] | None = None,
+        validation_runtime: dict[str, Any] | None = None,
         mode: PipelineMode | str = PipelineMode.MULTI_AGENT_BASELINE,
         single_agent_role: AgentRole = AgentRole.DEVELOPER,
         recovery_threshold: float = 0.8,
@@ -67,6 +68,7 @@ class LangGraphPipeline:
             artifact_register=self.artifact_register,
             validation_references=validation_references,
             stage_validations=stage_validations,
+            validation_runtime=validation_runtime,
         )
         self.sender = sender
         self.app = self._build_graph()

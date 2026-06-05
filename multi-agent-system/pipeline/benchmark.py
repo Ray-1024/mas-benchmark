@@ -20,6 +20,7 @@ class BenchmarkType(str, Enum):
 class ValidationMethod(str, Enum):
     EXPECTED_ARTIFACTS = "expected_artifacts"
     BERTSCORE = "bertscore"
+    HUMAN_EVAL = "human_eval"
     LLM_JUDGE = "llm_judge"
     SWEBENCH = "swebench"
     LINTER = "linter"

@@ -117,10 +117,34 @@ Benchmark-задача представляется как каталог `bench
 | --- | --- | --- |
 | `expected_artifacts` | Проверяет, созданы ли ожидаемые файлы | Реализован |
 | `bertscore` | Сравнивает текстовый артефакт с reference response | Реализован как валидатор |
+| `human_eval` | Запускает `deepeval` `HumanEval` на той же модели, что и pipeline, и возвращает `pass@k`/accuracy как stage score | Реализован, требует `deepeval`, доступ к benchmark dataset и конфигурацию `stage_validations` |
 | `swebench` | Проверяет кодовый результат через SWE-bench | Реализован как валидатор, требует конфигурации |
 | `llm_judge` | Оценивает документы и решения по rubric | Описан, пока возвращает `skipped` |
 | `linter` | Запускает статическую проверку | Описан, пока возвращает `skipped` |
 | `test_coverage` | Оценивает тестовое покрытие | Описан, пока возвращает `skipped` |
+
+### Пример `HumanEval` в `stage_validations`
+
+```json
+{
+  "stage": "developer",
+  "methods": [
+    {
+      "method": "human_eval",
+      "enabled": true,
+      "config": {
+        "tasks": ["has_close_elements", "below_zero"],
+        "n": 10,
+        "k": 1,
+        "pass_threshold": 0.5,
+        "output_dir": ".mas/human_eval"
+      }
+    }
+  ]
+}
+```
+
+По умолчанию валидатор использует те же `model`, `api_key` и `base_url`, что и основной pipeline. При необходимости их можно переопределить прямо в `config` метода. Для экономии токенов в pipeline по умолчанию используется `n=10`, хотя в документации `deepeval` стандартный запуск HumanEval часто показывается с большим `n`.
 
 ## Пилотная задача `task-tracker`
 

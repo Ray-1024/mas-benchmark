@@ -100,6 +100,13 @@ def run_benchmark(
             validation.stage: validation.enabled_methods()
             for validation in benchmark_model.stage_validations
         },
+        validation_runtime={
+            "model": runner_config.model,
+            "api_key": runner_config.api_key.get_secret_value(),
+            "base_url": runner_config.base_url,
+            "temperature": runner_config.temperature,
+            "max_output_tokens": runner_config.max_output_tokens,
+        },
     )
     state = pipeline.run(task=task, run_id=run_id)
 

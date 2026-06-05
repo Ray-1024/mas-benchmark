@@ -10,6 +10,7 @@ from pipeline.agent import AgentRole
 from pipeline.benchmark import ValidationMethod, ValidationMethodConfig
 from tools import Artifact, ArtifactRegister, WorkspaceManager, markdown_table_cell, score_text
 from validation.bertscore import BertScoreValidator
+from validation.human_eval import HumanEvalValidationConfig, HumanEvalValidator
 from validation.swebench import SWEBenchConfig, SWEBenchValidator
 from validation.tests_validator import TestsValidationConfig, TestsValidator
 
@@ -55,16 +56,22 @@ class StageValidator:
         artifact_register: ArtifactRegister | None = None,
         validation_references: dict[str, str | Path] | None = None,
         stage_validations: dict[AgentRole, list[ValidationMethodConfig]] | None = None,
+        validation_runtime: dict[str, Any] | None = None,
         stage_weights: dict[str, float] | None = None,
     ) -> None:
         self.workspace = workspace
         self.artifact_register = artifact_register or ArtifactRegister(workspace.root)
         self.validation_references = validation_references or {}
         self.stage_validations = stage_validations or {}
+        self.validation_runtime = validation_runtime or {}
         self.stage_weights = stage_weights or DEFAULT_STAGE_WEIGHTS
         self.bertscore_validator = BertScoreValidator(
             workspace=workspace,
             validation_references=self.validation_references,
+        )
+        self.human_eval_validator = HumanEvalValidator(
+            workspace_root=workspace.root,
+            runtime=self.validation_runtime,
         )
         self.swebench_validator = SWEBenchValidator(
             workspace=workspace,
@@ -238,6 +245,10 @@ class StageValidator:
         if method_config.method == ValidationMethod.BERTSCORE:
             bertscore_score = self.bertscore_validator.validate_stage(stage)
             return None if bertscore_score is None else ValidationScore.model_validate(bertscore_score)
+        if method_config.method == ValidationMethod.HUMAN_EVAL:
+            config = HumanEvalValidationConfig.model_validate(method_config.config)
+            result = self.human_eval_validator.validate_stage(stage=stage, config=config)
+            return ValidationScore.model_validate(result)
         if method_config.method == ValidationMethod.SWEBENCH:
             return self._swebench_score(stage, artifact, method_config)
         if method_config.method == ValidationMethod.TEST_COVERAGE:
