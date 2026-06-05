@@ -10,7 +10,7 @@
 - поддержка baseline-конфигураций: single-agent, multi-agent, multi-agent with artifacts, multi-agent with recovery;
 - фиксация снапшотов рабочей области и manifest-файлов в `.mas/`;
 - проверка обязательных артефактов по стадиям;
-- подключение метрик BERTScore, HumanEval, LLM-as-a-judge, SWE-bench, линтеров и покрытия тестами;
+- подключение метрик BERTScore, HumanEval, MBPP, LLM-as-a-judge, SWE-bench, линтеров и покрытия тестами;
 - хранение benchmark-задач как воспроизводимых рабочих пространств в каталоге `benchmark/`;
 - генерация итогового отчета запуска в `.mas/final_report.md`.
 

@@ -21,6 +21,7 @@ class ValidationMethod(str, Enum):
     EXPECTED_ARTIFACTS = "expected_artifacts"
     BERTSCORE = "bertscore"
     HUMAN_EVAL = "human_eval"
+    MBPP = "mbpp"
     LLM_JUDGE = "llm_judge"
     SWEBENCH = "swebench"
     LINTER = "linter"

@@ -11,6 +11,7 @@ from pipeline.benchmark import ValidationMethod, ValidationMethodConfig
 from tools import Artifact, ArtifactRegister, WorkspaceManager, markdown_table_cell, score_text
 from validation.bertscore import BertScoreValidator
 from validation.human_eval import HumanEvalValidationConfig, HumanEvalValidator
+from validation.mbpp import MBPPValidationConfig, MBPPValidator
 from validation.swebench import SWEBenchConfig, SWEBenchValidator
 from validation.tests_validator import TestsValidationConfig, TestsValidator
 
@@ -70,6 +71,10 @@ class StageValidator:
             validation_references=self.validation_references,
         )
         self.human_eval_validator = HumanEvalValidator(
+            workspace_root=workspace.root,
+            runtime=self.validation_runtime,
+        )
+        self.mbpp_validator = MBPPValidator(
             workspace_root=workspace.root,
             runtime=self.validation_runtime,
         )
@@ -248,6 +253,10 @@ class StageValidator:
         if method_config.method == ValidationMethod.HUMAN_EVAL:
             config = HumanEvalValidationConfig.model_validate(method_config.config)
             result = self.human_eval_validator.validate_stage(stage=stage, config=config)
+            return ValidationScore.model_validate(result)
+        if method_config.method == ValidationMethod.MBPP:
+            config = MBPPValidationConfig.model_validate(method_config.config)
+            result = self.mbpp_validator.validate_stage(stage=stage, config=config)
             return ValidationScore.model_validate(result)
         if method_config.method == ValidationMethod.SWEBENCH:
             return self._swebench_score(stage, artifact, method_config)

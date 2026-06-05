@@ -118,6 +118,7 @@ Benchmark-задача представляется как каталог `bench
 | `expected_artifacts` | Проверяет, созданы ли ожидаемые файлы | Реализован |
 | `bertscore` | Сравнивает текстовый артефакт с reference response | Реализован как валидатор |
 | `human_eval` | Запускает `deepeval` `HumanEval` на той же модели, что и pipeline, и возвращает `pass@k`/accuracy как stage score | Реализован, требует `deepeval`, доступ к benchmark dataset и конфигурацию `stage_validations` |
+| `mbpp` | Запускает MBPP ([Mostly Basic Python Problems Dataset](https://github.com/google-research/google-research/tree/master/mbpp)) на той же модели, что и pipeline, и проверяет сгенерированный код через `test_list` из official dataset | Реализован, при первом запуске скачивает `sanitized-mbpp.json`, если не задан локальный `dataset_path` |
 | `swebench` | Проверяет кодовый результат через SWE-bench | Реализован как валидатор, требует конфигурации |
 | `llm_judge` | Оценивает документы и решения по rubric | Описан, пока возвращает `skipped` |
 | `linter` | Запускает статическую проверку | Описан, пока возвращает `skipped` |
@@ -145,6 +146,32 @@ Benchmark-задача представляется как каталог `bench
 ```
 
 По умолчанию валидатор использует те же `model`, `api_key` и `base_url`, что и основной pipeline. При необходимости их можно переопределить прямо в `config` метода. Для экономии токенов в pipeline по умолчанию используется `n=10`, хотя в документации `deepeval` стандартный запуск HumanEval часто показывается с большим `n`.
+
+### Пример `MBPP` в `stage_validations`
+
+```json
+{
+  "stage": "developer",
+  "methods": [
+    {
+      "method": "mbpp",
+      "enabled": true,
+      "config": {
+        "task_ids": [2, 3, 4],
+        "pass_threshold": 0.67,
+        "output_dir": ".mas/mbpp"
+      }
+    }
+  ]
+}
+```
+
+Поддерживаются два режима:
+
+- если `dataset_path` не задан, валидатор скачивает official `sanitized-mbpp.json` из репозитория Google Research и кэширует его в `.mas/datasets/mbpp/`;
+- если нужен воспроизводимый offline-run, можно заранее положить dataset локально и передать путь через `dataset_path`.
+
+Для управления объёмом прогона можно использовать `task_ids`, `sample_size`, `shuffle` и `random_seed`. Результаты каждого задания сохраняются в `.mas/mbpp/results.json`.
 
 ## Пилотная задача `task-tracker`
 
