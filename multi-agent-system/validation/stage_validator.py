@@ -11,6 +11,7 @@ from pipeline.benchmark import ValidationMethod, ValidationMethodConfig
 from tools import Artifact, ArtifactRegister, WorkspaceManager, markdown_table_cell, score_text
 from validation.bertscore import BertScoreValidator
 from validation.swebench import SWEBenchConfig, SWEBenchValidator
+from validation.tests_validator import TestsValidationConfig, TestsValidator
 
 
 DEFAULT_STAGE_WEIGHTS = {
@@ -66,6 +67,10 @@ class StageValidator:
             validation_references=self.validation_references,
         )
         self.swebench_validator = SWEBenchValidator(
+            workspace=workspace,
+            artifact_register=self.artifact_register,
+        )
+        self.tests_validator = TestsValidator(
             workspace=workspace,
             artifact_register=self.artifact_register,
         )
@@ -235,7 +240,11 @@ class StageValidator:
             return None if bertscore_score is None else ValidationScore.model_validate(bertscore_score)
         if method_config.method == ValidationMethod.SWEBENCH:
             return self._swebench_score(stage, artifact, method_config)
-        if method_config.method in {ValidationMethod.LLM_JUDGE, ValidationMethod.LINTER, ValidationMethod.TEST_COVERAGE}:
+        if method_config.method == ValidationMethod.TEST_COVERAGE:
+            config = TestsValidationConfig.model_validate(method_config.config)
+            result = self.tests_validator.validate_stage_artifact(stage=stage, artifact=artifact, config=config)
+            return ValidationScore.model_validate(result)
+        if method_config.method in {ValidationMethod.LLM_JUDGE, ValidationMethod.LINTER}:
             return ValidationScore(
                 stage=stage.role.value,
                 metric=method_config.method.value,
